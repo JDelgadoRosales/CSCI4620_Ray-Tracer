@@ -2,124 +2,216 @@
 #define STB_IMAGE_WRITE_IMPLEMENTATION
 #include "stb_image_write.h"
 
-/// Uncomment these lines if you want to debug using couts
 #include <iostream>
-#include <cmath> //added
+#include <vector>
+#include <algorithm>
+#include "Vector3.hpp"
+#include "Triangle.hpp"
+
 using namespace std;
 
-/// Uncomment these lines if you happen to add a Vector3 and want to debug :)
+/// Width of the final image
+const int w = 640;
 
-// This holds a vertex (a position) or a vector (a direction) in 3D
-class Vector3
+/// Height of the final image
+const int h = 640;
+
+/// The 1d array for storing the pixel we have generated
+unsigned char pixels[w * h * 3];
+
+// The Cornell box: five walls made of two triangles each, open in front
+// Left Wall
+Triangle triangle01 = Triangle{Vector3{-1, 1, -2}, Vector3{-1, 1, -1}, Vector3{-1, -1, -2}};
+Triangle triangle02 = Triangle{Vector3{-1, 1, -1}, Vector3{-1, -1, -1}, Vector3{-1, -1, -2}};
+
+// Right Wall
+Triangle triangle03 = Triangle{Vector3{1, 1, -1}, Vector3{1, 1, -2}, Vector3{1, -1, -2}};
+Triangle triangle04 = Triangle{Vector3{1, -1, -1}, Vector3{1, 1, -1}, Vector3{1, -1, -2}};
+
+// Top Wall
+Triangle triangle05 = Triangle{Vector3{-1, 1, -1}, Vector3{-1, 1, -2}, Vector3{1, 1, -2}};
+Triangle triangle06 = Triangle{Vector3{1, 1, -1}, Vector3{-1, 1, -1}, Vector3{1, 1, -2}};
+
+// Bottom Wall
+Triangle triangle07 = Triangle{Vector3{-1, -1, -2}, Vector3{-1, -1, -1}, Vector3{1, -1, -2}};
+Triangle triangle08 = Triangle{Vector3{-1, -1, -1}, Vector3{1, -1, -1}, Vector3{1, -1, -2}};
+
+// Back Wall
+Triangle triangle09 = Triangle{Vector3{-1, 1, -2}, Vector3{-1, -1, -2}, Vector3{1, -1, -2}};
+Triangle triangle10 = Triangle{Vector3{1, 1, -2}, Vector3{-1, 1, -2}, Vector3{1, -1, -2}};
+
+vector<Triangle> triangles = {
+    triangle01, triangle02,
+    triangle03, triangle04,
+    triangle05, triangle06,
+    triangle07, triangle08,
+    triangle09, triangle10};
+
+Vector3 background_color = Vector3{0, 128, 0};
+
+// How far a ray goes before it hits something
+float trace_ray_distance(Vector3 origin, Vector3 direction)
 {
-public:
-  float x, y, z;
+  float closest_t = INFINITY;
 
-  Vector3 &operator+=(const Vector3 &rhs)
+  for (const Triangle &triangle : triangles)
   {
-    x += rhs.x;
-    y += rhs.y;
-    z += rhs.z;
-    return *this;
-  }
 
-  Vector3 &operator-=(const Vector3 &rhs)
-  {
-    x -= rhs.x;
-    y -= rhs.y;
-    z -= rhs.z;
-    return *this;
-  }
+    // Find where we hit the plane
+    Vector3 edge_one = triangle.one - triangle.two;
+    Vector3 edge_two = triangle.three - triangle.two;
+    Vector3 p = edge_two.cross(edge_one);
+    Vector3 abc = p.normalize();
+    float d = -abc.dot(triangle.one);
 
-  Vector3 &operator*=(const float rhs)
-  {
-    x *= rhs;
-    y *= rhs;
-    z *= rhs;
-    return *this;
-  }
+    float t = -(abc.dot(origin) + d) / abc.dot(direction);
 
-  // Measures how similar two directions are
-  float dot(const Vector3 &rhs)
-  {
-    return x * rhs.x + y * rhs.y + z * rhs.z;
-  }
+    // Skip anything behind the ray or farther than the closest hit so far
+    if (t > closest_t || t <= 0)
+      continue;
 
-  // Gives a vector that's perpendicular to both, used for normals and areas
-  Vector3 cross(const Vector3 &rhs)
-  {
-    return  Vector3{
-        y * rhs.z - z * rhs.y,
-        z * rhs.x - x * rhs.z,
-        x * rhs.y - y * rhs.x};
-  }
+    // cout << abc << " " << d << " " << t << endl;
 
-  float length()
-  {
-    return sqrt(x * x + y * y + z * z);
-  }
+    Vector3 collision_point = direction * t + origin;
 
-  // Keeps the same direction but makes the length 1
-  Vector3 normalize()
-  {
-    float l = length();
-    // cout << l << endl;
-    return Vector3{x / l, y / l, z / l};
-  }
-};
+    // Inside test: the three smaller areas should add up to the whole triangle
+    Vector3 minus_one = collision_point - triangle.one;
+    Vector3 minus_two = collision_point - triangle.two;
+    Vector3 minus_three = collision_point - triangle.three;
 
-inline Vector3 operator+(Vector3 lhs, const Vector3 &rhs) // removed & from operator
-{
-  return lhs += rhs;
+    float triangle_area = p.length() / 2;
+
+    float area_one = minus_two.cross(minus_three).length() / 2;
+    float area_two = minus_three.cross(minus_one).length() / 2;
+    float area_three = minus_one.cross(minus_two).length() / 2;
+
+    float u = area_one / triangle_area;
+    float v = area_two / triangle_area;
+    float a = area_three / triangle_area;
+
+    float sum = u + v + a;
+
+    float diff = abs(1 - sum);
+
+    // Allow a little float error; NaN means no hit
+    if (diff > .00001 || isnan(sum))
+    {
+      // I'm not in the triangle
+    }
+    else
+    {
+      // I'm in the triangle
+      closest_t = t;
+
+      
+     
+    }
+  }
+  return closest_t;
 }
 
-inline Vector3 operator-(Vector3 lhs, const Vector3 &rhs) // removed & from operator
-{
-  return lhs -= rhs;
-}
 
-inline Vector3 operator*(Vector3 lhs, const float rhs) // removed & from operator
+// Returns the color a ray sees, bouncing off surfaces for reflections
+Vector3 trace_ray(Vector3 origin, Vector3 direction, int bounces = 2000)
 {
-  return lhs *= rhs;
-}
+  Vector3 color = Vector3{background_color.x, background_color.y, background_color.z};
+  // Stop once the ray has bounced too many times
+  if(bounces <= 0)
+    return background_color;
 
-// Prints a vector with cout
-inline std::ostream &operator<<(std::ostream &os, const Vector3 &v)
-{
-  return os << '(' << v.x << ", " << v.y << ", " << v.z << ')';
-}
+  float closest_t = 1000000;
 
-// A triangle is just its three corners
-class Triangle{
-  public:
-  Vector3 one, two, three;
-};
+  // Same hit test as trace_ray_distance, but this one also works out the color
+  for (const Triangle &triangle : triangles)
+  {
+
+    // Find where we hit the plane
+    Vector3 edge_one = triangle.one - triangle.two;
+    Vector3 edge_two = triangle.three - triangle.two;
+    Vector3 p = edge_two.cross(edge_one);
+    Vector3 abc = p.normalize();
+    float d = -abc.dot(triangle.one);
+
+    float t = -(abc.dot(origin) + d) / abc.dot(direction);
+
+    if (t > closest_t || t <= 0)
+      continue;
+
+    // cout << abc << " " << d << " " << t << endl;
+
+    Vector3 collision_point = direction * t + origin;
+
+    Vector3 minus_one = collision_point - triangle.one;
+    Vector3 minus_two = collision_point - triangle.two;
+    Vector3 minus_three = collision_point - triangle.three;
+
+    float triangle_area = p.length() / 2;
+
+    float area_one = minus_two.cross(minus_three).length() / 2;
+    float area_two = minus_three.cross(minus_one).length() / 2;
+    float area_three = minus_one.cross(minus_two).length() / 2;
+
+    float u = area_one / triangle_area;
+    float v = area_two / triangle_area;
+    float a = area_three / triangle_area;
+
+    float sum = u + v + a;
+
+    float diff = abs(1 - sum);
+
+    if (diff > .00001 || isnan(sum))
+    {
+      // I'm not in the triangle
+    }
+    else
+    {
+      // I'm in the triangle
+      closest_t = t;
+
+      Vector3 base_color = Vector3{255, 255, 255};
+      Vector3 light_direction = Vector3{.5, 1, .5}.normalize();
+
+      // Ambient: a little light everywhere
+      Vector3 ambient = base_color * .1;
+      Vector3 normal = p.normalize();
+
+      // Diffuse: brighter when facing the light
+      float strength = max(0.f, light_direction.dot(normal));
+
+      Vector3 diffuse = base_color * strength;
+      // Shadow: if something blocks the light, no diffuse
+      if(trace_ray_distance(collision_point, light_direction) != INFINITY){
+        diffuse = Vector3{0,0,0};
+      }
+
+
+      Vector3 reflective = Vector3{0, 0, 0};
+
+      // Reflection: bounce the ray off the surface and trace it again (false turns it off)
+      if(true){
+        Vector3 reflective_direction = direction - normal * 2 * normal.dot(direction);
+        // Half the color comes from the reflection and half from the surface
+        reflective = trace_ray(collision_point, reflective_direction, bounces - 1) * .5;
+        diffuse *=.5;
+        ambient *= .5;
+
+      }
+
+      // Final color: ambient + diffuse + reflective
+      Vector3 _color = ambient + diffuse + reflective;
+
+      color = _color;
+     
+    }
+  }
+  return color;
+}
 
 int main()
 {
-  /// Example of how to debug with couts.
-  /// You must uncomment the include and namespace lines above
-  // cout << "Hello, world" << endl;
-
-  // A quick test print, it isn't part of the render
-  Vector3 temp = Vector3{0, 0, 0};
-  temp += Vector3{1, 1, 1};
-
-  cout << temp << endl;
-
-  /// Width of the final image
-  const int w = 640;
-
-  /// Height of the final image
-  const int h = 640;
-
-  /// The 1d array for storing the pixel we have generated
-  unsigned char pixels[w * h * 3];
-
-  Triangle triangle = Triangle{Vector3{-1, 1, 0}, Vector3{-1, -1, 0}, Vector3{1, -1, 0}};
-
-  // This is the color used when a ray doesn't hit anything
-  Vector3 background_color = Vector3{150, 0, 255};
+  Vector3 camera_origin = Vector3{0, 0, 1};
+  Vector3 camera_look_at = Vector3{0, 0, 0};
+  Vector3 camera_up = Vector3{0, 1, 0};
 
   /// Loop over each line doing down
   for (int y = 0; y < h; y++)
@@ -131,8 +223,6 @@ int main()
       /// Figure out our index in the 1d array of pixels
       int index = y * w * 3 + x * 3;
 
-      // Every pixel starts as the background and only changes if the ray hits the triangle
-
       /// The value of the red channel (0-255)
       unsigned char r = background_color.x;
 
@@ -142,81 +232,25 @@ int main()
       /// The value of the blue channel (0-255)
       unsigned char b = background_color.z;
 
-      // The camera sits at (0, 0, 1), and look_at and up aren't being used yet
-      Vector3 camera_origin = Vector3{0, 0, 1};
-      Vector3 camera_look_at = Vector3{0, 0, 0};
-      Vector3 camera_up = Vector3{0, 1, 0};
-
-      // Turn this pixel into a point between -1 and 1 on the image plane (z = 0), flipping y so up stays up
+      // Turn this pixel into a point on the image plane
       Vector3 target{
-        x/(float)w*2-1, -(y/(float)h*2-1), 0
-      };
+          x / (float)w * 2 - 1, -(y / (float)h * 2 - 1), 0};
 
-      // The ray goes from the camera toward this pixel, scaled to a length of 1
-      // cout<<"One"<<endl;
       Vector3 temp = (target - camera_origin);
-      // cout<<temp<<endl;
       Vector3 ray = temp.normalize();
-      // cout << ray << endl;
-      // cout<<"Two"<<endl;
 
-      // Find the triangle's plane: the cross product gives the normal (abc), then solve for d
-      Vector3 edge_one = triangle.one - triangle.two;
-      Vector3 edge_two = triangle.three - triangle.two;
-      Vector3 p = edge_two.cross(edge_one);
-      Vector3 abc = p.normalize();
-      float d = -abc.dot(triangle.one);
+      // Trace this pixel's ray and use the color it brings back
+      Vector3 color = trace_ray(camera_origin, ray);
 
-      // This is how far the ray travels before it reaches the plane
-      float t = -(abc.dot(camera_origin)+d)/abc.dot(ray);
-
-      // cout << abc << " " << d << " " << t << endl;
-
-      // This is the exact spot where the ray hits the plane
-      Vector3 collision_point = ray*t+camera_origin;
-
-      // To check if the point is inside, split the triangle into three smaller ones around it.
-      // If their areas add up to the whole triangle, the point is inside.
-      Vector3 minus_one = collision_point - triangle.one;
-      Vector3 minus_two = collision_point - triangle.two;
-      Vector3 minus_three = collision_point - triangle.three;
-
-      float triangle_area = p.length()/2;
-
-      float area_one = minus_two.cross(minus_three).length()/2;
-      float area_two = minus_three.cross(minus_one).length()/2;
-      float area_three = minus_one.cross(minus_two).length()/2;
-
-      // Each corner's share of the triangle, from 0 to 1
-      float u = area_one/triangle_area;
-      float v = area_two/triangle_area;
-      float a = area_three/triangle_area;
-
-      float sum = u + v + a;
-
-      // How far the three shares are from adding up to exactly 1
-      float diff = abs(1-sum);
-
-      // A tiny bit of error is allowed, since floats are never exact
-      if(diff > .00001){
-        //I'm not in the triangle
-      }
-      else{
-        //I'm in the triangle
-
-        // Blend the corner colors together: yellow at one, green at two, and red at three
-        r = 255 * u + 0 * v + 255 * a;
-        g = 255 * u + 255 * v + 0 * a;
-        b = 0 * u + 0 * v + 0 * a;
-      }
+      r = color.x;
+      g = color.y;
+      b = color.z;
 
       /// Assign the r, g, and b values to the pixel at index
       pixels[index] = r;
       pixels[index + 1] = g;
       pixels[index + 2] = b;
-
     }
-
   }
 
   /// Write the final image as a png
