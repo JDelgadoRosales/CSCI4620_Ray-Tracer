@@ -7,6 +7,7 @@
 #include <algorithm>
 #include "Vector3.hpp"
 #include "Triangle.hpp"
+#include "file_util.h"
 
 using namespace std;
 
@@ -49,6 +50,40 @@ vector<Triangle> triangles = {
 
 Vector3 background_color = Vector3{0, 128, 0};
 
+// Reads an OBJ file and returns its triangles
+vector<Triangle> load_obj(string path)
+{
+  vector<Vector3> vertices;
+  vector<Triangle> obj_triangles;
+
+  for (string line : readLines(path))
+  {
+    // Split the line on spaces, skipping the empty pieces from double spaces
+    vector<string> parts;
+    for (string part : split(line, ' '))
+      if (part != "")
+        parts.push_back(part);
+
+    if (parts.size() == 0)
+      continue;
+
+    // v x y z: save the vertex position
+    if (parts[0] == "v")
+      vertices.push_back(Vector3{stof(parts[1]), stof(parts[2]), stof(parts[3])});
+
+    // f a/b/c a/b/c a/b/c: build a triangle from the first number of each corner
+    if (parts[0] == "f")
+    {
+      int one = stoi(split(parts[1], '/')[0]) - 1; // OBJ counts from 1, vectors from 0
+      int two = stoi(split(parts[2], '/')[0]) - 1;
+      int three = stoi(split(parts[3], '/')[0]) - 1;
+      obj_triangles.push_back(Triangle{vertices[one], vertices[two], vertices[three]});
+    }
+  }
+
+  return obj_triangles;
+}
+
 // How far a ray goes before it hits something
 float trace_ray_distance(Vector3 origin, Vector3 direction)
 {
@@ -66,8 +101,8 @@ float trace_ray_distance(Vector3 origin, Vector3 direction)
 
     float t = -(abc.dot(origin) + d) / abc.dot(direction);
 
-    // Skip anything behind the ray or farther than the closest hit so far
-    if (t > closest_t || t <= 0)
+    // Skip anything behind the ray, too close to its start (prevents speckling), or farther than the closest hit
+    if (t > closest_t || t <= 0.0001)
       continue;
 
     // cout << abc << " " << d << " " << t << endl;
@@ -134,7 +169,7 @@ Vector3 trace_ray(Vector3 origin, Vector3 direction, int bounces = 2000)
 
     float t = -(abc.dot(origin) + d) / abc.dot(direction);
 
-    if (t > closest_t || t <= 0)
+    if (t > closest_t || t <= 0.0001)
       continue;
 
     // cout << abc << " " << d << " " << t << endl;
@@ -209,6 +244,10 @@ Vector3 trace_ray(Vector3 origin, Vector3 direction, int bounces = 2000)
 
 int main()
 {
+  // Replace the Cornell box with the triangles from the OBJ file
+  triangles = load_obj("simple.obj");
+  cout << "Loaded " << triangles.size() << " triangles" << endl;
+
   Vector3 camera_origin = Vector3{0, 0, 1};
   Vector3 camera_look_at = Vector3{0, 0, 0};
   Vector3 camera_up = Vector3{0, 1, 0};
