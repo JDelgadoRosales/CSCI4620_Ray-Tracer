@@ -22,21 +22,21 @@ unsigned char pixels[w * h * 3];
 
 vector<Triangle> triangles;
 
-// Blue sky
-Vector3 background_color = Vector3{0, 71, 171};
+// Sunset sky
+Vector3 background_color = Vector3{190, 98, 95};
 
-// Sun sits low on the right, long shadows
-Vector3 sun_direction = Vector3{.7, .6, .6}.normalize();
+// Sun sits low in front of the camera, so shadows stretch toward you
+Vector3 sun_direction = Vector3{.3, .25, -1}.normalize();
 
 // Sun color: red/orange
-Vector3 sun_color = Vector3{1.0, .55, .3};
+Vector3 sun_color = Vector3{1.0, .6, .35};
 
 // Ambient light
-Vector3 ambient_light = Vector3{.12, .1, .18};
+Vector3 ambient_light = Vector3{.45, .28, .25};
 
 // Fill light
 Vector3 fill_direction = Vector3{-.7, .4, .3}.normalize();
-Vector3 fill_color = Vector3{.1, .12, .25};
+Vector3 fill_color = Vector3{.12, .1, .22};
 
 // Reads an OBJ file and returns its triangles
 vector<Triangle> load_obj(string path)
@@ -307,6 +307,153 @@ int main()
   triangles.push_back(Triangle{Vector3{1.8, 1.1, -4.88}, Vector3{2, 1.1, -5.12}, Vector3{1.8, 1.1, -5.12}, green, 0});
   triangles.push_back(Triangle{Vector3{1.8, .6, -5.12}, Vector3{2, .6, -5.12}, Vector3{2, .6, -4.88}, green, 0}); // bottom
   triangles.push_back(Triangle{Vector3{1.8, .6, -5.12}, Vector3{2, .6, -4.88}, Vector3{1.8, .6, -4.88}, green, 0});
+
+  // Second cactus: shorter, one arm, farther back on the left
+  Vector3 green_two = Vector3{70, 140, 65};
+
+  // Second cactus trunk
+  triangles.push_back(Triangle{Vector3{-2.65, -1, -8.85}, Vector3{-2.35, -1, -8.85}, Vector3{-2.35, .6, -8.85}, green_two, 0}); // front
+  triangles.push_back(Triangle{Vector3{-2.65, -1, -8.85}, Vector3{-2.35, .6, -8.85}, Vector3{-2.65, .6, -8.85}, green_two, 0});
+  triangles.push_back(Triangle{Vector3{-2.35, -1, -9.15}, Vector3{-2.65, -1, -9.15}, Vector3{-2.65, .6, -9.15}, green_two, 0}); // back
+  triangles.push_back(Triangle{Vector3{-2.35, -1, -9.15}, Vector3{-2.65, .6, -9.15}, Vector3{-2.35, .6, -9.15}, green_two, 0});
+  triangles.push_back(Triangle{Vector3{-2.35, -1, -8.85}, Vector3{-2.35, -1, -9.15}, Vector3{-2.35, .6, -9.15}, green_two, 0}); // right
+  triangles.push_back(Triangle{Vector3{-2.35, -1, -8.85}, Vector3{-2.35, .6, -9.15}, Vector3{-2.35, .6, -8.85}, green_two, 0});
+  triangles.push_back(Triangle{Vector3{-2.65, -1, -9.15}, Vector3{-2.65, -1, -8.85}, Vector3{-2.65, .6, -8.85}, green_two, 0}); // left
+  triangles.push_back(Triangle{Vector3{-2.65, -1, -9.15}, Vector3{-2.65, .6, -8.85}, Vector3{-2.65, .6, -9.15}, green_two, 0});
+  triangles.push_back(Triangle{Vector3{-2.65, .6, -8.85}, Vector3{-2.35, .6, -8.85}, Vector3{-2.35, .6, -9.15}, green_two, 0}); // top
+  triangles.push_back(Triangle{Vector3{-2.65, .6, -8.85}, Vector3{-2.35, .6, -9.15}, Vector3{-2.65, .6, -9.15}, green_two, 0});
+  triangles.push_back(Triangle{Vector3{-2.65, -1, -9.15}, Vector3{-2.35, -1, -9.15}, Vector3{-2.35, -1, -8.85}, green_two, 0}); // bottom
+  triangles.push_back(Triangle{Vector3{-2.65, -1, -9.15}, Vector3{-2.35, -1, -8.85}, Vector3{-2.65, -1, -8.85}, green_two, 0});
+
+  // Second cactus arm, sideways part
+  triangles.push_back(Triangle{Vector3{-2.35, -.3, -8.9}, Vector3{-2.05, -.3, -8.9}, Vector3{-2.05, -.12, -8.9}, green_two, 0}); // front
+  triangles.push_back(Triangle{Vector3{-2.35, -.3, -8.9}, Vector3{-2.05, -.12, -8.9}, Vector3{-2.35, -.12, -8.9}, green_two, 0});
+  triangles.push_back(Triangle{Vector3{-2.05, -.3, -9.1}, Vector3{-2.35, -.3, -9.1}, Vector3{-2.35, -.12, -9.1}, green_two, 0}); // back
+  triangles.push_back(Triangle{Vector3{-2.05, -.3, -9.1}, Vector3{-2.35, -.12, -9.1}, Vector3{-2.05, -.12, -9.1}, green_two, 0});
+  triangles.push_back(Triangle{Vector3{-2.05, -.3, -8.9}, Vector3{-2.05, -.3, -9.1}, Vector3{-2.05, -.12, -9.1}, green_two, 0}); // right
+  triangles.push_back(Triangle{Vector3{-2.05, -.3, -8.9}, Vector3{-2.05, -.12, -9.1}, Vector3{-2.05, -.12, -8.9}, green_two, 0});
+  triangles.push_back(Triangle{Vector3{-2.35, -.3, -9.1}, Vector3{-2.35, -.3, -8.9}, Vector3{-2.35, -.12, -8.9}, green_two, 0}); // left
+  triangles.push_back(Triangle{Vector3{-2.35, -.3, -9.1}, Vector3{-2.35, -.12, -8.9}, Vector3{-2.35, -.12, -9.1}, green_two, 0});
+  triangles.push_back(Triangle{Vector3{-2.35, -.12, -8.9}, Vector3{-2.05, -.12, -8.9}, Vector3{-2.05, -.12, -9.1}, green_two, 0}); // top
+  triangles.push_back(Triangle{Vector3{-2.35, -.12, -8.9}, Vector3{-2.05, -.12, -9.1}, Vector3{-2.35, -.12, -9.1}, green_two, 0});
+  triangles.push_back(Triangle{Vector3{-2.35, -.3, -9.1}, Vector3{-2.05, -.3, -9.1}, Vector3{-2.05, -.3, -8.9}, green_two, 0}); // bottom
+  triangles.push_back(Triangle{Vector3{-2.35, -.3, -9.1}, Vector3{-2.05, -.3, -8.9}, Vector3{-2.35, -.3, -8.9}, green_two, 0});
+
+  // Second cactus arm, upward part
+  triangles.push_back(Triangle{Vector3{-2.23, -.12, -8.9}, Vector3{-2.05, -.12, -8.9}, Vector3{-2.05, .3, -8.9}, green_two, 0}); // front
+  triangles.push_back(Triangle{Vector3{-2.23, -.12, -8.9}, Vector3{-2.05, .3, -8.9}, Vector3{-2.23, .3, -8.9}, green_two, 0});
+  triangles.push_back(Triangle{Vector3{-2.05, -.12, -9.1}, Vector3{-2.23, -.12, -9.1}, Vector3{-2.23, .3, -9.1}, green_two, 0}); // back
+  triangles.push_back(Triangle{Vector3{-2.05, -.12, -9.1}, Vector3{-2.23, .3, -9.1}, Vector3{-2.05, .3, -9.1}, green_two, 0});
+  triangles.push_back(Triangle{Vector3{-2.05, -.12, -8.9}, Vector3{-2.05, -.12, -9.1}, Vector3{-2.05, .3, -9.1}, green_two, 0}); // right
+  triangles.push_back(Triangle{Vector3{-2.05, -.12, -8.9}, Vector3{-2.05, .3, -9.1}, Vector3{-2.05, .3, -8.9}, green_two, 0});
+  triangles.push_back(Triangle{Vector3{-2.23, -.12, -9.1}, Vector3{-2.23, -.12, -8.9}, Vector3{-2.23, .3, -8.9}, green_two, 0}); // left
+  triangles.push_back(Triangle{Vector3{-2.23, -.12, -9.1}, Vector3{-2.23, .3, -8.9}, Vector3{-2.23, .3, -9.1}, green_two, 0});
+  triangles.push_back(Triangle{Vector3{-2.23, .3, -8.9}, Vector3{-2.05, .3, -8.9}, Vector3{-2.05, .3, -9.1}, green_two, 0}); // top
+  triangles.push_back(Triangle{Vector3{-2.23, .3, -8.9}, Vector3{-2.05, .3, -9.1}, Vector3{-2.23, .3, -9.1}, green_two, 0});
+  triangles.push_back(Triangle{Vector3{-2.23, -.12, -9.1}, Vector3{-2.05, -.12, -9.1}, Vector3{-2.05, -.12, -8.9}, green_two, 0}); // bottom
+  triangles.push_back(Triangle{Vector3{-2.23, -.12, -9.1}, Vector3{-2.05, -.12, -8.9}, Vector3{-2.23, -.12, -8.9}, green_two, 0});
+
+  // Mesas: big flat-topped rocks far back, a wide base with a narrower top on it
+  Vector3 mesa = Vector3{200, 95, 60};
+
+  // Left mesa base
+  triangles.push_back(Triangle{Vector3{-38, -1, -40}, Vector3{-12, -1, -40}, Vector3{-12, 3, -40}, mesa, 0}); // front
+  triangles.push_back(Triangle{Vector3{-38, -1, -40}, Vector3{-12, 3, -40}, Vector3{-38, 3, -40}, mesa, 0});
+  triangles.push_back(Triangle{Vector3{-12, -1, -50}, Vector3{-38, -1, -50}, Vector3{-38, 3, -50}, mesa, 0}); // back
+  triangles.push_back(Triangle{Vector3{-12, -1, -50}, Vector3{-38, 3, -50}, Vector3{-12, 3, -50}, mesa, 0});
+  triangles.push_back(Triangle{Vector3{-12, -1, -40}, Vector3{-12, -1, -50}, Vector3{-12, 3, -50}, mesa, 0}); // right
+  triangles.push_back(Triangle{Vector3{-12, -1, -40}, Vector3{-12, 3, -50}, Vector3{-12, 3, -40}, mesa, 0});
+  triangles.push_back(Triangle{Vector3{-38, -1, -50}, Vector3{-38, -1, -40}, Vector3{-38, 3, -40}, mesa, 0}); // left
+  triangles.push_back(Triangle{Vector3{-38, -1, -50}, Vector3{-38, 3, -40}, Vector3{-38, 3, -50}, mesa, 0});
+  triangles.push_back(Triangle{Vector3{-38, 3, -40}, Vector3{-12, 3, -40}, Vector3{-12, 3, -50}, mesa, 0}); // top
+  triangles.push_back(Triangle{Vector3{-38, 3, -40}, Vector3{-12, 3, -50}, Vector3{-38, 3, -50}, mesa, 0});
+  triangles.push_back(Triangle{Vector3{-38, -1, -50}, Vector3{-12, -1, -50}, Vector3{-12, -1, -40}, mesa, 0}); // bottom
+  triangles.push_back(Triangle{Vector3{-38, -1, -50}, Vector3{-12, -1, -40}, Vector3{-38, -1, -40}, mesa, 0});
+
+  // Left mesa top
+  triangles.push_back(Triangle{Vector3{-34, 3, -42}, Vector3{-17, 3, -42}, Vector3{-17, 9, -42}, mesa, 0}); // front
+  triangles.push_back(Triangle{Vector3{-34, 3, -42}, Vector3{-17, 9, -42}, Vector3{-34, 9, -42}, mesa, 0});
+  triangles.push_back(Triangle{Vector3{-17, 3, -48}, Vector3{-34, 3, -48}, Vector3{-34, 9, -48}, mesa, 0}); // back
+  triangles.push_back(Triangle{Vector3{-17, 3, -48}, Vector3{-34, 9, -48}, Vector3{-17, 9, -48}, mesa, 0});
+  triangles.push_back(Triangle{Vector3{-17, 3, -42}, Vector3{-17, 3, -48}, Vector3{-17, 9, -48}, mesa, 0}); // right
+  triangles.push_back(Triangle{Vector3{-17, 3, -42}, Vector3{-17, 9, -48}, Vector3{-17, 9, -42}, mesa, 0});
+  triangles.push_back(Triangle{Vector3{-34, 3, -48}, Vector3{-34, 3, -42}, Vector3{-34, 9, -42}, mesa, 0}); // left
+  triangles.push_back(Triangle{Vector3{-34, 3, -48}, Vector3{-34, 9, -42}, Vector3{-34, 9, -48}, mesa, 0});
+  triangles.push_back(Triangle{Vector3{-34, 9, -42}, Vector3{-17, 9, -42}, Vector3{-17, 9, -48}, mesa, 0}); // top
+  triangles.push_back(Triangle{Vector3{-34, 9, -42}, Vector3{-17, 9, -48}, Vector3{-34, 9, -48}, mesa, 0});
+  triangles.push_back(Triangle{Vector3{-34, 3, -48}, Vector3{-17, 3, -48}, Vector3{-17, 3, -42}, mesa, 0}); // bottom
+  triangles.push_back(Triangle{Vector3{-34, 3, -48}, Vector3{-17, 3, -42}, Vector3{-34, 3, -42}, mesa, 0});
+
+  // Right mesa base
+  triangles.push_back(Triangle{Vector3{16, -1, -46}, Vector3{34, -1, -46}, Vector3{34, 2.5, -46}, mesa, 0}); // front
+  triangles.push_back(Triangle{Vector3{16, -1, -46}, Vector3{34, 2.5, -46}, Vector3{16, 2.5, -46}, mesa, 0});
+  triangles.push_back(Triangle{Vector3{34, -1, -58}, Vector3{16, -1, -58}, Vector3{16, 2.5, -58}, mesa, 0}); // back
+  triangles.push_back(Triangle{Vector3{34, -1, -58}, Vector3{16, 2.5, -58}, Vector3{34, 2.5, -58}, mesa, 0});
+  triangles.push_back(Triangle{Vector3{34, -1, -46}, Vector3{34, -1, -58}, Vector3{34, 2.5, -58}, mesa, 0}); // right
+  triangles.push_back(Triangle{Vector3{34, -1, -46}, Vector3{34, 2.5, -58}, Vector3{34, 2.5, -46}, mesa, 0});
+  triangles.push_back(Triangle{Vector3{16, -1, -58}, Vector3{16, -1, -46}, Vector3{16, 2.5, -46}, mesa, 0}); // left
+  triangles.push_back(Triangle{Vector3{16, -1, -58}, Vector3{16, 2.5, -46}, Vector3{16, 2.5, -58}, mesa, 0});
+  triangles.push_back(Triangle{Vector3{16, 2.5, -46}, Vector3{34, 2.5, -46}, Vector3{34, 2.5, -58}, mesa, 0}); // top
+  triangles.push_back(Triangle{Vector3{16, 2.5, -46}, Vector3{34, 2.5, -58}, Vector3{16, 2.5, -58}, mesa, 0});
+  triangles.push_back(Triangle{Vector3{16, -1, -58}, Vector3{34, -1, -58}, Vector3{34, -1, -46}, mesa, 0}); // bottom
+  triangles.push_back(Triangle{Vector3{16, -1, -58}, Vector3{34, -1, -46}, Vector3{16, -1, -46}, mesa, 0});
+
+  // Right mesa top
+  triangles.push_back(Triangle{Vector3{20, 2.5, -48}, Vector3{30, 2.5, -48}, Vector3{30, 8, -48}, mesa, 0}); // front
+  triangles.push_back(Triangle{Vector3{20, 2.5, -48}, Vector3{30, 8, -48}, Vector3{20, 8, -48}, mesa, 0});
+  triangles.push_back(Triangle{Vector3{30, 2.5, -56}, Vector3{20, 2.5, -56}, Vector3{20, 8, -56}, mesa, 0}); // back
+  triangles.push_back(Triangle{Vector3{30, 2.5, -56}, Vector3{20, 8, -56}, Vector3{30, 8, -56}, mesa, 0});
+  triangles.push_back(Triangle{Vector3{30, 2.5, -48}, Vector3{30, 2.5, -56}, Vector3{30, 8, -56}, mesa, 0}); // right
+  triangles.push_back(Triangle{Vector3{30, 2.5, -48}, Vector3{30, 8, -56}, Vector3{30, 8, -48}, mesa, 0});
+  triangles.push_back(Triangle{Vector3{20, 2.5, -56}, Vector3{20, 2.5, -48}, Vector3{20, 8, -48}, mesa, 0}); // left
+  triangles.push_back(Triangle{Vector3{20, 2.5, -56}, Vector3{20, 8, -48}, Vector3{20, 8, -56}, mesa, 0});
+  triangles.push_back(Triangle{Vector3{20, 8, -48}, Vector3{30, 8, -48}, Vector3{30, 8, -56}, mesa, 0}); // top
+  triangles.push_back(Triangle{Vector3{20, 8, -48}, Vector3{30, 8, -56}, Vector3{20, 8, -56}, mesa, 0});
+  triangles.push_back(Triangle{Vector3{20, 2.5, -56}, Vector3{30, 2.5, -56}, Vector3{30, 2.5, -48}, mesa, 0}); // bottom
+  triangles.push_back(Triangle{Vector3{20, 2.5, -56}, Vector3{30, 2.5, -48}, Vector3{20, 2.5, -48}, mesa, 0});
+
+  // Far mesa
+  triangles.push_back(Triangle{Vector3{-10, -1, -72}, Vector3{4, -1, -72}, Vector3{4, 5, -72}, mesa, 0}); // front
+  triangles.push_back(Triangle{Vector3{-10, -1, -72}, Vector3{4, 5, -72}, Vector3{-10, 5, -72}, mesa, 0});
+  triangles.push_back(Triangle{Vector3{4, -1, -80}, Vector3{-10, -1, -80}, Vector3{-10, 5, -80}, mesa, 0}); // back
+  triangles.push_back(Triangle{Vector3{4, -1, -80}, Vector3{-10, 5, -80}, Vector3{4, 5, -80}, mesa, 0});
+  triangles.push_back(Triangle{Vector3{4, -1, -72}, Vector3{4, -1, -80}, Vector3{4, 5, -80}, mesa, 0}); // right
+  triangles.push_back(Triangle{Vector3{4, -1, -72}, Vector3{4, 5, -80}, Vector3{4, 5, -72}, mesa, 0});
+  triangles.push_back(Triangle{Vector3{-10, -1, -80}, Vector3{-10, -1, -72}, Vector3{-10, 5, -72}, mesa, 0}); // left
+  triangles.push_back(Triangle{Vector3{-10, -1, -80}, Vector3{-10, 5, -72}, Vector3{-10, 5, -80}, mesa, 0});
+  triangles.push_back(Triangle{Vector3{-10, 5, -72}, Vector3{4, 5, -72}, Vector3{4, 5, -80}, mesa, 0}); // top
+  triangles.push_back(Triangle{Vector3{-10, 5, -72}, Vector3{4, 5, -80}, Vector3{-10, 5, -80}, mesa, 0});
+  triangles.push_back(Triangle{Vector3{-10, -1, -80}, Vector3{4, -1, -80}, Vector3{4, -1, -72}, mesa, 0}); // bottom
+  triangles.push_back(Triangle{Vector3{-10, -1, -80}, Vector3{4, -1, -72}, Vector3{-10, -1, -72}, mesa, 0});
+
+  // Oasis: grass edge, then the pond on top of it
+  Vector3 grass = Vector3{90, 150, 60};
+  Vector3 water = Vector3{40, 90, 120};
+
+  // Grass edge
+  triangles.push_back(Triangle{Vector3{0, -.999, -3.65}, Vector3{1.129, -.999, -3.015}, Vector3{1.55, -.999, -3.65}, grass, 0});
+  triangles.push_back(Triangle{Vector3{0, -.999, -3.65}, Vector3{.503, -.999, -2.452}, Vector3{1.129, -.999, -3.015}, grass, 0});
+  triangles.push_back(Triangle{Vector3{0, -.999, -3.65}, Vector3{-.455, -.999, -2.566}, Vector3{.503, -.999, -2.452}, grass, 0});
+  triangles.push_back(Triangle{Vector3{0, -.999, -3.65}, Vector3{-1.379, -.999, -2.874}, Vector3{-.455, -.999, -2.566}, grass, 0});
+  triangles.push_back(Triangle{Vector3{0, -.999, -3.65}, Vector3{-1.317, -.999, -3.65}, Vector3{-1.379, -.999, -2.874}, grass, 0});
+  triangles.push_back(Triangle{Vector3{0, -.999, -3.65}, Vector3{-1.254, -.999, -4.355}, Vector3{-1.317, -.999, -3.65}, grass, 0});
+  triangles.push_back(Triangle{Vector3{0, -.999, -3.65}, Vector3{-.503, -.999, -4.848}, Vector3{-1.254, -.999, -4.355}, grass, 0});
+  triangles.push_back(Triangle{Vector3{0, -.999, -3.65}, Vector3{.431, -.999, -4.677}, Vector3{-.503, -.999, -4.848}, grass, 0});
+  triangles.push_back(Triangle{Vector3{0, -.999, -3.65}, Vector3{1.254, -.999, -4.355}, Vector3{.431, -.999, -4.677}, grass, 0});
+  triangles.push_back(Triangle{Vector3{0, -.999, -3.65}, Vector3{1.55, -.999, -3.65}, Vector3{1.254, -.999, -4.355}, grass, 0});
+
+  // Pond: shiny, mirrors the sky and whatever is behind it
+  triangles.push_back(Triangle{Vector3{0, -.998, -3.6}, Vector3{.874, -.998, -3.15}, Vector3{1.2, -.998, -3.6}, water, .7});
+  triangles.push_back(Triangle{Vector3{0, -.998, -3.6}, Vector3{.389, -.998, -2.751}, Vector3{.874, -.998, -3.15}, water, .7});
+  triangles.push_back(Triangle{Vector3{0, -.998, -3.6}, Vector3{-.352, -.998, -2.832}, Vector3{.389, -.998, -2.751}, water, .7});
+  triangles.push_back(Triangle{Vector3{0, -.998, -3.6}, Vector3{-1.068, -.998, -3.05}, Vector3{-.352, -.998, -2.832}, water, .7});
+  triangles.push_back(Triangle{Vector3{0, -.998, -3.6}, Vector3{-1.02, -.998, -3.6}, Vector3{-1.068, -.998, -3.05}, water, .7});
+  triangles.push_back(Triangle{Vector3{0, -.998, -3.6}, Vector3{-.971, -.998, -4.1}, Vector3{-1.02, -.998, -3.6}, water, .7});
+  triangles.push_back(Triangle{Vector3{0, -.998, -3.6}, Vector3{-.389, -.998, -4.449}, Vector3{-.971, -.998, -4.1}, water, .7});
+  triangles.push_back(Triangle{Vector3{0, -.998, -3.6}, Vector3{.334, -.998, -4.328}, Vector3{-.389, -.998, -4.449}, water, .7});
+  triangles.push_back(Triangle{Vector3{0, -.998, -3.6}, Vector3{.971, -.998, -4.1}, Vector3{.334, -.998, -4.328}, water, .7});
+  triangles.push_back(Triangle{Vector3{0, -.998, -3.6}, Vector3{1.2, -.998, -3.6}, Vector3{.971, -.998, -4.1}, water, .7});
+
   cout << "Scene has " << triangles.size() << " triangles" << endl;
 
   Vector3 camera_origin = Vector3{0, 0, 1};
